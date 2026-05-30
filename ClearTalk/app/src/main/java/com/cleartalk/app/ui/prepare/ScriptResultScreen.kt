@@ -1,5 +1,11 @@
 package com.cleartalk.app.ui.prepare
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,12 +15,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,7 +35,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +45,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.cleartalk.app.ui.components.ScriptCard
+import com.cleartalk.app.ui.theme.ClearTalkMotion
+import com.cleartalk.app.ui.theme.Radius
+import com.cleartalk.app.ui.theme.Spacing
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +67,12 @@ fun ScriptResultScreen(
     val saveSuccess by viewModel.saveSuccess.collectAsState()
     var showSaveDialog by remember { mutableStateOf(false) }
     var saveTitle by remember { mutableStateOf("") }
+    var showContent by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(100)
+        showContent = true
+    }
 
     if (saveSuccess) {
         viewModel.resetSaveSuccess()
@@ -60,7 +82,7 @@ fun ScriptResultScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         TopAppBar(
-            title = { Text("Your Script") },
+            title = { Text("Your Script", style = MaterialTheme.typography.titleMedium) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -68,9 +90,12 @@ fun ScriptResultScreen(
             },
             actions = {
                 IconButton(onClick = { showSaveDialog = true }) {
-                    Icon(Icons.Default.Bookmark, contentDescription = "Save")
+                    Icon(Icons.Outlined.BookmarkBorder, contentDescription = "Save")
                 }
-            }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background
+            )
         )
 
         script?.let { currentScript ->
@@ -78,116 +103,125 @@ fun ScriptResultScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(horizontal = Spacing.xl)
             ) {
-                // Score card
-                score?.let { currentScore ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                // Score card with animation
+                AnimatedVisibility(
+                    visible = showContent,
+                    enter = fadeIn(tween(ClearTalkMotion.DURATION_MEDIUM)) +
+                        slideInVertically(
+                            initialOffsetY = { -20 },
+                            animationSpec = tween(ClearTalkMotion.DURATION_MEDIUM)
                         )
+                ) {
+                    score?.let { currentScore ->
+                        ScoreSection(currentScore.overallScore, currentScore.completenessScore, currentScore.toneScore, currentScore.rehearsalScore)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(Spacing.xxl))
+
+                // Framework badge
+                AnimatedVisibility(
+                    visible = showContent,
+                    enter = fadeIn(tween(ClearTalkMotion.DURATION_MEDIUM, delayMillis = 150))
+                ) {
+                    Column {
+                        Text(
+                            text = "Using ${currentScript.frameworkName} framework",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        Spacer(modifier = Modifier.height(Spacing.xl))
+
+                        // Document-style script sections
+                        ScriptCard(
+                            label = "Opening",
+                            content = currentScript.opening,
+                            sectionNumber = 1
+                        )
+
+                        Spacer(modifier = Modifier.height(Spacing.lg))
+
+                        ScriptCard(
+                            label = "Main Body",
+                            content = currentScript.body,
+                            sectionNumber = 2
+                        )
+
+                        Spacer(modifier = Modifier.height(Spacing.lg))
+
+                        ScriptCard(
+                            label = "Closing",
+                            content = currentScript.closing,
+                            sectionNumber = 3
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(Spacing.xxxl))
+
+                // Action buttons
+                AnimatedVisibility(
+                    visible = showContent,
+                    enter = fadeIn(tween(ClearTalkMotion.DURATION_MEDIUM, delayMillis = 300))
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
-                        Column(
+                        OutlinedButton(
+                            onClick = { showSaveDialog = true },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(Radius.md),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
-                            Text(
-                                text = "Preparation Score",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            Text("Save", style = MaterialTheme.typography.labelLarge)
+                        }
+                        Button(
+                            onClick = onStartRehearsal,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(Radius.md),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "${currentScore.overallScore}/100",
-                                style = MaterialTheme.typography.headlineLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { currentScore.overallScore / 100f },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(8.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f)
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                ScoreChip("Completeness", currentScore.completenessScore)
-                                ScoreChip("Tone", currentScore.toneScore)
-                                ScoreChip("Rehearsal", currentScore.rehearsalScore)
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "💡 Complete the rehearsal to improve your score",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                            )
+                        ) {
+                            Text("Rehearse", style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
 
-                Text(
-                    text = "Framework: ${currentScript.frameworkName}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                ScriptCard(
-                    label = "Opening",
-                    content = currentScript.opening
-                )
-
-                ScriptCard(
-                    label = "Main Body",
-                    content = currentScript.body
-                )
-
-                ScriptCard(
-                    label = "Closing",
-                    content = currentScript.closing
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { showSaveDialog = true },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Save")
-                    }
-                    Button(
-                        onClick = onStartRehearsal,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Rehearse")
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(Spacing.huge))
             }
         } ?: run {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.Center
+                    .padding(Spacing.xxl),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "No script generated yet. Go back and fill in your context.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "📝",
+                    style = MaterialTheme.typography.displayLarge
+                )
+                Spacer(modifier = Modifier.height(Spacing.lg))
+                Text(
+                    text = "No script generated yet",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                Text(
+                    text = "Go back and fill in your context to generate a personalised script.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -196,14 +230,20 @@ fun ScriptResultScreen(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            title = { Text("Save Conversation") },
+            title = {
+                Text(
+                    "Save Conversation",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+            },
             text = {
                 OutlinedTextField(
                     value = saveTitle,
                     onValueChange = { saveTitle = it },
                     label = { Text("Give it a name") },
                     placeholder = { Text("e.g. Salary talk with manager") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Radius.md)
                 )
             },
             confirmButton = {
@@ -216,23 +256,94 @@ fun ScriptResultScreen(
                         }
                     }
                 ) {
-                    Text("Save")
+                    Text("Save", style = MaterialTheme.typography.labelLarge)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSaveDialog = false }) {
                     Text("Cancel")
                 }
-            }
+            },
+            shape = RoundedCornerShape(Radius.xl)
         )
     }
 }
 
 @Composable
-private fun ScoreChip(label: String, score: Int) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun ScoreSection(
+    overallScore: Int,
+    completenessScore: Int,
+    toneScore: Int,
+    rehearsalScore: Int
+) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = overallScore / 100f,
+        animationSpec = tween(ClearTalkMotion.DURATION_LONG),
+        label = "scoreProgress"
+    )
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Radius.lg),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.xl),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Preparation Score",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+            )
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            Text(
+                text = "$overallScore",
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Text(
+                text = "out of 100",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
+            )
+            Spacer(modifier = Modifier.height(Spacing.lg))
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
+            )
+            Spacer(modifier = Modifier.height(Spacing.lg))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                ScoreDetail("Completeness", completenessScore)
+                ScoreDetail("Tone", toneScore)
+                ScoreDetail("Rehearsal", rehearsalScore)
+            }
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            Text(
+                text = "Complete the rehearsal to improve your score",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScoreDetail(label: String, score: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = "$score",
             style = MaterialTheme.typography.titleMedium,
@@ -241,7 +352,7 @@ private fun ScoreChip(label: String, score: Int) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
         )
     }
 }

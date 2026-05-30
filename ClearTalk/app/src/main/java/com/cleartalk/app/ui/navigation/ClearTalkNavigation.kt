@@ -1,11 +1,11 @@
 package com.cleartalk.app.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.TextSnippet
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.TextSnippet
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -24,23 +24,24 @@ import com.cleartalk.app.ui.prepare.ScriptResultScreen
 import com.cleartalk.app.ui.rehearse.RehearsalScreen
 import com.cleartalk.app.ui.saved.SavedScreen
 import com.cleartalk.app.ui.share.ShareScreen
+import com.cleartalk.app.ui.theme.ClearTalkMotion
 import com.cleartalk.app.ui.tips.TipsScreen
 import com.cleartalk.app.ui.tonechecker.ToneCheckerScreen
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
-    data object Home : Screen("home", "Home", Icons.Default.Home)
-    data object Prepare : Screen("prepare", "Prepare", Icons.Default.TextSnippet)
-    data object Rehearse : Screen("rehearse", "Rehearse", Icons.Default.RecordVoiceOver)
-    data object Saved : Screen("saved", "Saved", Icons.Default.Bookmark)
-    data object Tips : Screen("tips", "Tips", Icons.Default.Lightbulb)
+    data object Home : Screen("home", "Home", Icons.Outlined.Home)
+    data object Prepare : Screen("prepare", "Prepare", Icons.Outlined.TextSnippet)
+    data object Rehearse : Screen("rehearse", "Rehearse", Icons.Outlined.RecordVoiceOver)
+    data object Saved : Screen("saved", "Saved", Icons.Outlined.Bookmark)
+    data object Tips : Screen("tips", "Tips", Icons.Outlined.Lightbulb)
 
     // Sub-screens (not in bottom nav)
-    data object ContextInput : Screen("context_input/{scenarioType}", "Context", Icons.Default.TextSnippet) {
+    data object ContextInput : Screen("context_input/{scenarioType}", "Context", Icons.Outlined.TextSnippet) {
         fun createRoute(scenarioType: String) = "context_input/$scenarioType"
     }
-    data object ScriptResult : Screen("script_result", "Your Script", Icons.Default.TextSnippet)
-    data object ToneChecker : Screen("tone_checker", "Tone Checker", Icons.Default.TextSnippet)
-    data object Share : Screen("share", "Share", Icons.Default.TextSnippet)
+    data object ScriptResult : Screen("script_result", "Your Script", Icons.Outlined.TextSnippet)
+    data object ToneChecker : Screen("tone_checker", "Tone Checker", Icons.Outlined.TextSnippet)
+    data object Share : Screen("share", "Share", Icons.Outlined.TextSnippet)
 }
 
 val bottomNavScreens = listOf(
@@ -54,21 +55,32 @@ val bottomNavScreens = listOf(
 @Composable
 fun ClearTalkNavigation(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onReplayTutorial: () -> Unit = {}
 ) {
-    // Share PrepareViewModel across the navigation graph by scoping to the activity
     val viewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val sharedPrepareViewModel: PrepareViewModel = hiltViewModel(viewModelStoreOwner)
 
     NavHost(
         navController = navController,
         startDestination = Screen.Home.route,
-        modifier = modifier
+        modifier = modifier,
+        // Smooth transitions between screens
+        enterTransition = { ClearTalkMotion.enterFromRight() },
+        exitTransition = { ClearTalkMotion.exitToLeft() },
+        popEnterTransition = { ClearTalkMotion.enterFromLeft() },
+        popExitTransition = { ClearTalkMotion.exitToRight() }
     ) {
-        composable(Screen.Home.route) {
+        // Main tabs use subtle fade transitions
+        composable(
+            route = Screen.Home.route,
+            enterTransition = { ClearTalkMotion.tabEnter() },
+            exitTransition = { ClearTalkMotion.tabExit() },
+            popEnterTransition = { ClearTalkMotion.tabEnter() },
+            popExitTransition = { ClearTalkMotion.tabExit() }
+        ) {
             HomeScreen(
                 onStartPreparing = {
-                    // Reset state when starting a new preparation flow
                     sharedPrepareViewModel.resetState()
                     navController.navigate(Screen.Prepare.route)
                 },
@@ -77,11 +89,18 @@ fun ClearTalkNavigation(
                 },
                 onShare = {
                     navController.navigate(Screen.Share.route)
-                }
+                },
+                onReplayTutorial = onReplayTutorial
             )
         }
 
-        composable(Screen.Prepare.route) {
+        composable(
+            route = Screen.Prepare.route,
+            enterTransition = { ClearTalkMotion.tabEnter() },
+            exitTransition = { ClearTalkMotion.tabExit() },
+            popEnterTransition = { ClearTalkMotion.tabEnter() },
+            popExitTransition = { ClearTalkMotion.tabExit() }
+        ) {
             ScenarioSelectionScreen(
                 onScenarioSelected = { scenarioType ->
                     navController.navigate(Screen.ContextInput.createRoute(scenarioType.name))
@@ -120,17 +139,35 @@ fun ClearTalkNavigation(
             )
         }
 
-        composable(Screen.Rehearse.route) {
+        composable(
+            route = Screen.Rehearse.route,
+            enterTransition = { ClearTalkMotion.tabEnter() },
+            exitTransition = { ClearTalkMotion.tabExit() },
+            popEnterTransition = { ClearTalkMotion.tabEnter() },
+            popExitTransition = { ClearTalkMotion.tabExit() }
+        ) {
             RehearsalScreen(
                 prepareViewModel = sharedPrepareViewModel
             )
         }
 
-        composable(Screen.Saved.route) {
+        composable(
+            route = Screen.Saved.route,
+            enterTransition = { ClearTalkMotion.tabEnter() },
+            exitTransition = { ClearTalkMotion.tabExit() },
+            popEnterTransition = { ClearTalkMotion.tabEnter() },
+            popExitTransition = { ClearTalkMotion.tabExit() }
+        ) {
             SavedScreen()
         }
 
-        composable(Screen.Tips.route) {
+        composable(
+            route = Screen.Tips.route,
+            enterTransition = { ClearTalkMotion.tabEnter() },
+            exitTransition = { ClearTalkMotion.tabExit() },
+            popEnterTransition = { ClearTalkMotion.tabEnter() },
+            popExitTransition = { ClearTalkMotion.tabExit() }
+        ) {
             TipsScreen()
         }
 

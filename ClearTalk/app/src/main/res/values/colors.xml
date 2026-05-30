@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="teal_primary">#FF2A9D8F</color>
-    <color name="teal_dark">#FF1A7A6E</color>
-    <color name="teal_light">#FF6EC6B8</color>
-    <color name="surface_light">#FFFAFAFA</color>
-    <color name="surface_dark">#FF1C1C1E</color>
-    <color name="on_surface_light">#FF1C1C1E</color>
-    <color name="on_surface_dark">#FFFAFAFA</color>
-    <color name="error">#FFE63946</color>
-    <color name="warning">#FFF4A261</color>
+    <color name="sage_primary">#FF4A8C7E</color>
+    <color name="sage_dark">#FF2D6B5F</color>
+    <color name="sage_light">#FF7BB5A7</color>
+    <color name="cream">#FFFCFAF7</color>
+    <color name="warm_gray_800">#FF3D3A36</color>
+    <color name="dark_surface">#FF1A1917</color>
+    <color name="dark_on_surface">#FFF0EDE8</color>
+    <color name="error_rose">#FFD4564E</color>
+    <color name="amber_warm">#FFD4915E</color>
 </resources>

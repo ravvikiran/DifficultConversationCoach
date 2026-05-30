@@ -1,6 +1,11 @@
 package com.cleartalk.app.ui.rehearse
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,22 +14,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -32,13 +38,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.cleartalk.app.model.ResponseType
 import com.cleartalk.app.ui.prepare.PrepareViewModel
+import com.cleartalk.app.ui.theme.ClearTalkMotion
+import com.cleartalk.app.ui.theme.Radius
+import com.cleartalk.app.ui.theme.Spacing
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RehearsalScreen(
     prepareViewModel: PrepareViewModel,
@@ -55,7 +65,6 @@ fun RehearsalScreen(
         }
     }
 
-    // Report rehearsal progress back to PrepareViewModel when leaving this screen
     DisposableEffect(Unit) {
         onDispose {
             prepareViewModel.updateRehearsalProgress(rehearsalViewModel.getStepsCompleted())
@@ -63,17 +72,18 @@ fun RehearsalScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = Spacing.xl)
     ) {
-        TopAppBar(
-            title = { Text("Rehearsal") }
-        )
+        Spacer(modifier = Modifier.height(Spacing.xxl))
 
         if (steps.isEmpty()) {
+            // Empty state
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp),
+                    .padding(Spacing.xxl),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -81,48 +91,65 @@ fun RehearsalScreen(
                     text = "🎭",
                     style = MaterialTheme.typography.displayLarge
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.xl))
                 Text(
-                    text = "No rehearsal loaded",
+                    text = "Ready to rehearse",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = "Generate a script first, then come here to practice handling different responses.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
         } else {
             val currentStep = steps[currentStepIndex]
+            val animatedProgress by animateFloatAsState(
+                targetValue = (currentStepIndex + 1).toFloat() / steps.size,
+                animationSpec = tween(ClearTalkMotion.DURATION_MEDIUM),
+                label = "rehearsalProgress"
+            )
 
+            // Header
+            Text(
+                text = "Rehearsal",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.lg))
+
+            // Progress
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.sm))
+
+            Text(
+                text = "Response ${currentStepIndex + 1} of ${steps.size}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.xl))
+
+            // Animated content for step transitions
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
             ) {
-                // Progress bar
-                LinearProgressIndicator(
-                    progress = { (currentStepIndex + 1).toFloat() / steps.size },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Progress indicator
-                Text(
-                    text = "Response ${currentStepIndex + 1} of ${steps.size}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Response type badge
+                // Response type
                 val responseLabel = when (currentStep.responseType) {
                     ResponseType.DEFENSIVE -> "🛡️ Defensive Response"
                     ResponseType.DISMISSIVE -> "🙄 Dismissive Response"
@@ -136,24 +163,25 @@ fun RehearsalScreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.lg))
 
                 // What the other person says
                 Card(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Radius.lg),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
+                    Column(modifier = Modifier.padding(Spacing.xl)) {
                         Text(
                             text = "They say:",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
                         Text(
                             text = "\"${currentStep.otherPersonSays}\"",
                             style = MaterialTheme.typography.bodyLarge,
@@ -163,37 +191,50 @@ fun RehearsalScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.xl))
 
-                // Show tip button
+                // Tip toggle
                 OutlinedButton(
                     onClick = { rehearsalViewModel.toggleTip() },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Radius.md),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                 ) {
-                    Icon(Icons.Default.Lightbulb, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(4.dp))
-                    Text(if (showTip) "Hide Tip" else "Show Tip")
+                    Icon(
+                        Icons.Outlined.Lightbulb,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.padding(Spacing.xs))
+                    Text(
+                        if (showTip) "Hide guidance" else "Show guidance",
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
 
                 // Tip content
-                AnimatedVisibility(visible = showTip) {
+                AnimatedVisibility(
+                    visible = showTip,
+                    enter = fadeIn(tween(ClearTalkMotion.DURATION_MEDIUM)),
+                    exit = fadeOut(tween(ClearTalkMotion.DURATION_SHORT))
+                ) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp),
+                            .padding(top = Spacing.md),
+                        shape = RoundedCornerShape(Radius.lg),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp)
-                        ) {
+                        Column(modifier = Modifier.padding(Spacing.xl)) {
                             Text(
-                                text = "💡 How to respond:",
-                                style = MaterialTheme.typography.labelLarge,
+                                text = "💡 How to respond",
+                                style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(Spacing.md))
                             Text(
                                 text = currentStep.tip,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -203,59 +244,74 @@ fun RehearsalScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // Navigation buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { rehearsalViewModel.previousStep() },
-                        modifier = Modifier.weight(1f),
-                        enabled = !rehearsalViewModel.isFirstStep()
-                    ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null)
-                        Spacer(modifier = Modifier.padding(4.dp))
-                        Text("Previous")
-                    }
-                    Button(
-                        onClick = { rehearsalViewModel.nextStep() },
-                        modifier = Modifier.weight(1f),
-                        enabled = !rehearsalViewModel.isLastStep()
-                    ) {
-                        Text("Next")
-                        Spacer(modifier = Modifier.padding(4.dp))
-                        Icon(Icons.Default.ArrowForward, contentDescription = null)
-                    }
-                }
-
-                // Completion message
+                // Completion card
                 if (rehearsalViewModel.isLastStep()) {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xl))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(Radius.lg),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(Spacing.xl),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "🎉 Rehearsal Complete!",
+                                text = "🎉 Rehearsal Complete",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(Spacing.xs))
                             Text(
                                 text = "You've practiced all response types. Your score has been updated.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
+                }
+
+                Spacer(modifier = Modifier.height(Spacing.xxl))
+            }
+
+            // Navigation buttons — pinned at bottom
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = Spacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                OutlinedButton(
+                    onClick = { rehearsalViewModel.previousStep() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    enabled = !rehearsalViewModel.isFirstStep(),
+                    shape = RoundedCornerShape(Radius.md),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.padding(Spacing.xs))
+                    Text("Previous", style = MaterialTheme.typography.labelLarge)
+                }
+                Button(
+                    onClick = { rehearsalViewModel.nextStep() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    enabled = !rehearsalViewModel.isLastStep(),
+                    shape = RoundedCornerShape(Radius.md),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Next", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.padding(Spacing.xs))
+                    Icon(Icons.Default.ArrowForward, contentDescription = null, Modifier.size(18.dp))
                 }
             }
         }
