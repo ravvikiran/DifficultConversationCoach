@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClearTalk</string>
+    <string name="home">Home</string>
+    <string name="prepare">Prepare</string>
+    <string name="rehearse">Rehearse</string>
+    <string name="saved">Saved</string>
+    <string name="tips">Tips</string>
+    <string name="welcome_title">Difficult Conversation Coach</string>
+    <string name="welcome_subtitle">Prepare, practice, and feel confident before your next tough talk.</string>
+    <string name="start_preparing">Start Preparing</string>
+    <string name="quick_tone_check">Quick Tone Check</string>
+    <string name="select_scenario">Select a Scenario</string>
+    <string name="provide_context">Provide Context</string>
+    <string name="your_script">Your Script</string>
+    <string name="generate_script">Generate Script</string>
+    <string name="save_conversation">Save Conversation</string>
+    <string name="start_rehearsal">Start Rehearsal</string>
+    <string name="no_saved_conversations">No saved conversations yet</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm_delete">Are you sure you want to delete this conversation?</string>
+    <string name="tone_checker_title">Tone Checker</string>
+    <string name="tone_checker_hint">Paste or type what you plan to say…</string>
+    <string name="check_tone">Check Tone</string>
+    <string name="no_issues_found">No tone issues found. Your message sounds balanced and clear.</string>
+</resources>
