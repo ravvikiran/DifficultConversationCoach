@@ -13,6 +13,7 @@ import com.cleartalk.app.model.ScenarioType
 import com.cleartalk.app.model.ToneIssue
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,14 +54,12 @@ class PrepareViewModel @Inject constructor(
     fun generateScript(scenarioType: ScenarioType, inputs: Map<String, String>) {
         _currentScenarioType.value = scenarioType
         _currentInputs.value = inputs
-        val script = scriptEngine.generateScript(scenarioType, inputs)
-        _currentScript.value = script
-
-        // Auto-check tone of the generated script
-        _toneIssues.value = toneChecker.checkTone(script.fullScript)
-
-        // Calculate initial score (no rehearsal yet)
-        updateScore()
+        viewModelScope.launch(Dispatchers.Default) {
+            val script = scriptEngine.generateScript(scenarioType, inputs)
+            _currentScript.value = script
+            _toneIssues.value = toneChecker.checkTone(script.fullScript)
+            updateScore()
+        }
     }
 
     fun updateRehearsalProgress(stepsCompleted: Int) {

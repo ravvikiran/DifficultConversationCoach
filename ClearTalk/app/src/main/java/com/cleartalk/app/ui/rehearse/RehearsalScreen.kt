@@ -19,8 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -106,7 +106,7 @@ fun RehearsalScreen(
                 )
             }
         } else {
-            val currentStep = steps[currentStepIndex]
+            val currentStep = steps.getOrNull(currentStepIndex) ?: return
             val animatedProgress by animateFloatAsState(
                 targetValue = (currentStepIndex + 1).toFloat() / steps.size,
                 animationSpec = tween(ClearTalkMotion.DURATION_MEDIUM),
@@ -294,7 +294,7 @@ fun RehearsalScreen(
                     shape = RoundedCornerShape(Radius.md),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, Modifier.size(18.dp))
                     Spacer(modifier = Modifier.padding(Spacing.xs))
                     Text("Previous", style = MaterialTheme.typography.labelLarge)
                 }
@@ -311,7 +311,7 @@ fun RehearsalScreen(
                 ) {
                     Text("Next", style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.padding(Spacing.xs))
-                    Icon(Icons.Default.ArrowForward, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.size(18.dp))
                 }
             }
         }

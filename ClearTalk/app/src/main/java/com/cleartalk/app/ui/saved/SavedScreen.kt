@@ -249,7 +249,7 @@ private fun SavedConversationCard(
                     )
                     Spacer(modifier = Modifier.width(Spacing.sm))
                     LinearProgressIndicator(
-                        progress = { conversation.overallScore / 100f },
+                        progress = { (conversation.overallScore / 100f).coerceIn(0f, 1f) },
                         modifier = Modifier
                             .weight(1f)
                             .height(4.dp)
@@ -315,25 +315,29 @@ private fun SavedConversationCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = {
-                        val sb = StringBuilder()
-                        sb.appendLine("🎯 ClearTalk - ${conversation.title}")
-                        sb.appendLine("Score: ${conversation.overallScore}/100")
-                        sb.appendLine()
                         try {
-                            val script = gson.fromJson(conversation.scriptContent, ConversationScript::class.java)
-                            sb.appendLine(script.fullScript)
-                        } catch (e: Exception) {
-                            sb.appendLine(conversation.scriptContent)
-                        }
-                        sb.appendLine()
-                        sb.appendLine("— Prepared with ClearTalk")
+                            val sb = StringBuilder()
+                            sb.appendLine("🎯 ClearTalk - ${conversation.title}")
+                            sb.appendLine("Score: ${conversation.overallScore}/100")
+                            sb.appendLine()
+                            try {
+                                val script = gson.fromJson(conversation.scriptContent, ConversationScript::class.java)
+                                sb.appendLine(script.fullScript)
+                            } catch (e: Exception) {
+                                sb.appendLine(conversation.scriptContent)
+                            }
+                            sb.appendLine()
+                            sb.appendLine("— Prepared with ClearTalk")
 
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "ClearTalk: ${conversation.title}")
-                            putExtra(Intent.EXTRA_TEXT, sb.toString())
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "ClearTalk: ${conversation.title}")
+                                putExtra(Intent.EXTRA_TEXT, sb.toString())
+                            }
+                            context.startActivity(Intent.createChooser(intent, "Share via"))
+                        } catch (e: Exception) {
+                            // No apps available to handle share intent — fail silently
                         }
-                        context.startActivity(Intent.createChooser(intent, "Share via"))
                     }) {
                         Icon(
                             Icons.Outlined.Share,

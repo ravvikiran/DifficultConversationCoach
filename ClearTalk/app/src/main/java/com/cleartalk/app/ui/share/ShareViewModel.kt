@@ -7,6 +7,7 @@ import com.cleartalk.app.data.local.entity.SavedConversation
 import com.cleartalk.app.data.repository.ConversationRepository
 import com.cleartalk.app.util.ExportManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,7 +31,7 @@ class ShareViewModel @Inject constructor(
      * Export all conversations and scores to a JSON file, then create a share intent.
      */
     fun exportAllProgress(userName: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _exportState.value = ExportState.Exporting
             try {
                 val conversations = repository.getAllConversations().first()
@@ -59,7 +60,7 @@ class ShareViewModel @Inject constructor(
      * Export a single conversation to a text file and share via email.
      */
     fun exportSingleConversation(conversation: SavedConversation) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _exportState.value = ExportState.Exporting
             try {
                 val file = exportManager.exportConversationToText(conversation)
@@ -97,8 +98,7 @@ class ShareViewModel @Inject constructor(
     }
 
     init {
-        // Clean up old export files on ViewModel creation
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             exportManager.cleanupOldExports()
         }
     }
