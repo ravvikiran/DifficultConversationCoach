@@ -106,7 +106,16 @@ fun RehearsalScreen(
                 )
             }
         } else {
-            val currentStep = steps.getOrNull(currentStepIndex) ?: return
+            val currentStep = steps.getOrNull(currentStepIndex)
+            if (currentStep == null) {
+                // Defensive: shouldn't happen, but show a message instead of crashing
+                Text(
+                    text = "Unable to load rehearsal step.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(Spacing.xl)
+                )
+            } else {
             val animatedProgress by animateFloatAsState(
                 targetValue = (currentStepIndex + 1).toFloat() / steps.size,
                 animationSpec = tween(ClearTalkMotion.DURATION_MEDIUM),
@@ -314,6 +323,7 @@ fun RehearsalScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.size(18.dp))
                 }
             }
+            } // end else (currentStep != null)
         }
     }
 }

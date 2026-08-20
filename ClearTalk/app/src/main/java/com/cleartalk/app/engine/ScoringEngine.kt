@@ -75,8 +75,9 @@ class ScoringEngine @Inject constructor() {
         val baseScore = (filledFields.toFloat() / totalFields * 70).toInt()
 
         // Quality bonus: reward longer, more detailed inputs (up to 30 points)
-        val avgLength = if (inputs.isNotEmpty()) {
-            inputs.values.filter { it.isNotBlank() }.map { it.length }.average()
+        val nonBlankValues = inputs.values.filter { it.isNotBlank() }
+        val avgLength = if (nonBlankValues.isNotEmpty()) {
+            nonBlankValues.map { it.length }.average()
         } else 0.0
 
         val qualityBonus = when {

@@ -74,6 +74,7 @@ fun ClearTalkTheme(
         SideEffect {
             val window = (view.context as Activity).window
             // Use background color for status bar — more immersive
+            @Suppress("DEPRECATION")
             window.statusBarColor = colorScheme.background.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }

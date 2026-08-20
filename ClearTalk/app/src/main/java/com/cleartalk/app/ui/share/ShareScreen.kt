@@ -60,7 +60,11 @@ fun ShareScreen(
 
     LaunchedEffect(shareIntent) {
         shareIntent?.let { intent ->
-            context.startActivity(Intent.createChooser(intent, "Share via"))
+            try {
+                context.startActivity(Intent.createChooser(intent, "Share via"))
+            } catch (e: Exception) {
+                // No app available to handle the intent
+            }
             viewModel.clearIntent()
         }
     }

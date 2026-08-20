@@ -5,11 +5,18 @@
 # Keep Room entities
 -keep class com.cleartalk.app.data.local.entity.** { *; }
 
+# Keep Room DAO
+-keep class com.cleartalk.app.data.local.ConversationDao { *; }
+-keep class com.cleartalk.app.data.local.ClearTalkDatabase { *; }
+
 # Keep Gson serialization
 -keepattributes Signature
 -keepattributes *Annotation*
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
 -keep class com.google.gson.** { *; }
 -keep class com.cleartalk.app.model.** { *; }
+-keepclassmembers class com.cleartalk.app.model.** { *; }
 
 # Keep Hilt generated classes
 -keep class dagger.hilt.** { *; }
@@ -19,8 +26,18 @@
 # Keep FileProvider
 -keep class androidx.core.content.FileProvider { *; }
 
-# Prevent R8 from stripping enum values used in Room
+# Kotlin Coroutines
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+-keepclassmembers class kotlinx.coroutines.** {
+    volatile <fields>;
+}
+
+# Prevent R8 from stripping enum values used in Room and throughout the app
 -keepclassmembers enum * {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# Keep Compose runtime
+-keep class androidx.compose.runtime.** { *; }

@@ -57,8 +57,17 @@ class PrepareViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.Default) {
             val script = scriptEngine.generateScript(scenarioType, inputs)
             _currentScript.value = script
-            _toneIssues.value = toneChecker.checkTone(script.fullScript)
-            updateScore()
+            val issues = toneChecker.checkTone(script.fullScript)
+            _toneIssues.value = issues
+            // Calculate score after tone issues are set
+            val totalSteps = 4
+            _currentScore.value = scoringEngine.calculateScore(
+                scenarioType = scenarioType,
+                inputs = inputs,
+                toneIssues = issues,
+                rehearsalStepsCompleted = _rehearsalStepsCompleted.value,
+                totalRehearsalSteps = totalSteps
+            )
         }
     }
 

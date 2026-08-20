@@ -30,7 +30,8 @@ class ExportManager @Inject constructor(
 
     /**
      * Export all conversations and scores to a JSON file.
-     * Returns the file URI for sharing.
+     * Returns the file for sharing.
+     * @throws IOException if file writing fails
      */
     fun exportToFile(
         conversations: List<SavedConversation>,
@@ -44,12 +45,14 @@ class ExportManager @Inject constructor(
         val fileName = "cleartalk_progress_${timestamp}.json"
 
         val exportDir = File(context.filesDir, "exports")
-        if (!exportDir.exists()) {
-            exportDir.mkdirs()
+        if (!exportDir.exists() && !exportDir.mkdirs()) {
+            throw java.io.IOException("Failed to create export directory: ${exportDir.absolutePath}")
         }
 
         val file = File(exportDir, fileName)
-        file.writeText(json)
+        file.bufferedWriter().use { writer ->
+            writer.write(json)
+        }
 
         return file
     }
@@ -104,12 +107,14 @@ class ExportManager @Inject constructor(
         val fileName = "cleartalk_${safeTitle}_${timestamp}.txt"
 
         val exportDir = File(context.filesDir, "exports")
-        if (!exportDir.exists()) {
-            exportDir.mkdirs()
+        if (!exportDir.exists() && !exportDir.mkdirs()) {
+            throw java.io.IOException("Failed to create export directory: ${exportDir.absolutePath}")
         }
 
         val file = File(exportDir, fileName)
-        file.writeText(sb.toString())
+        file.bufferedWriter().use { writer ->
+            writer.write(sb.toString())
+        }
 
         return file
     }
@@ -228,16 +233,21 @@ class ExportManager @Inject constructor(
 
     /**
      * Clean up old export files (older than 7 days).
+     * Runs silently — failures are non-critical.
      */
     fun cleanupOldExports() {
-        val exportDir = File(context.filesDir, "exports")
-        if (!exportDir.exists()) return
+        try {
+            val exportDir = File(context.filesDir, "exports")
+            if (!exportDir.exists()) return
 
-        val sevenDaysAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000L)
-        exportDir.listFiles()?.forEach { file ->
-            if (file.lastModified() < sevenDaysAgo) {
-                file.delete()
+            val sevenDaysAgo = System.currentTimeMillis() - (7L * 24 * 60 * 60 * 1000)
+            exportDir.listFiles()?.forEach { file ->
+                if (file.isFile && file.lastModified() < sevenDaysAgo) {
+                    file.delete()
+                }
             }
+        } catch (_: SecurityException) {
+            // Silently ignore — cleanup is best-effort
         }
     }
 }

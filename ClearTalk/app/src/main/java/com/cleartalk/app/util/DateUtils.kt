@@ -20,11 +20,13 @@ object DateUtils {
         val now = System.currentTimeMillis()
         val diff = now - timestamp
 
+        if (diff < 0) return formatTimestamp(timestamp) // Future timestamps
+
         return when {
-            diff < 60_000 -> "Just now"
-            diff < 3_600_000 -> "${diff / 60_000} min ago"
-            diff < 86_400_000 -> "${diff / 3_600_000}h ago"
-            diff < 604_800_000 -> "${diff / 86_400_000}d ago"
+            diff < 60_000L -> "Just now"
+            diff < 3_600_000L -> "${diff / 60_000L} min ago"
+            diff < 86_400_000L -> "${diff / 3_600_000L}h ago"
+            diff < 604_800_000L -> "${diff / 86_400_000L}d ago"
             else -> formatTimestamp(timestamp)
         }
     }

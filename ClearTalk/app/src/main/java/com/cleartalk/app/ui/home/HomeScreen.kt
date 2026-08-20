@@ -52,7 +52,7 @@ fun HomeScreen(
     onReplayTutorial: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
-    val savedCount by viewModel.savedCount.collectAsState(initial = 0)
+    val savedCount by viewModel.savedCount.collectAsState()
     var showContent by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {

@@ -63,7 +63,7 @@ import kotlinx.coroutines.delay
 fun SavedScreen(
     viewModel: SavedViewModel = hiltViewModel()
 ) {
-    val conversations by viewModel.conversations.collectAsState(initial = emptyList())
+    val conversations by viewModel.conversations.collectAsState()
     var conversationToDelete by remember { mutableStateOf<SavedConversation?>(null) }
     var showItems by remember { mutableStateOf(false) }
 

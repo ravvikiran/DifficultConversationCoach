@@ -43,7 +43,7 @@ class ToneChecker @Inject constructor() {
         val lowerText = text.lowercase()
 
         for (pattern in aggressivePatterns) {
-            if (lowerText.contains(pattern.phrase)) {
+            if (containsPhrase(lowerText, pattern.phrase)) {
                 issues.add(
                     ToneIssue(
                         originalPhrase = pattern.phrase,
@@ -55,7 +55,7 @@ class ToneChecker @Inject constructor() {
         }
 
         for (pattern in passivePatterns) {
-            if (lowerText.contains(pattern.phrase)) {
+            if (containsPhrase(lowerText, pattern.phrase)) {
                 issues.add(
                     ToneIssue(
                         originalPhrase = pattern.phrase,
@@ -67,6 +67,21 @@ class ToneChecker @Inject constructor() {
         }
 
         return issues
+    }
+
+    /**
+     * Check if text contains the phrase respecting word boundaries.
+     * Prevents false positives like "maybe" matching inside "maybeline".
+     */
+    private fun containsPhrase(text: String, phrase: String): Boolean {
+        val index = text.indexOf(phrase)
+        if (index == -1) return false
+
+        val endIndex = index + phrase.length
+        val startOk = index == 0 || !text[index - 1].isLetterOrDigit()
+        val endOk = endIndex == text.length || !text[endIndex].isLetterOrDigit()
+
+        return startOk && endOk
     }
 
     private data class PatternReplacement(

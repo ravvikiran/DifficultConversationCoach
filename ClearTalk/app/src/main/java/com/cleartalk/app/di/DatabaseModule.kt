@@ -24,6 +24,8 @@ object DatabaseModule {
             "cleartalk_database"
         )
             .addMigrations(ClearTalkDatabase.MIGRATION_1_2)
+            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigrationOnDowngrade()
             .build()
     }
 
