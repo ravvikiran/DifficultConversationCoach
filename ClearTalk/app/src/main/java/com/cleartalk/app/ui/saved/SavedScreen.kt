@@ -283,14 +283,18 @@ private fun SavedConversationCard(
                 }
 
                 // Script content
-                try {
-                    val script = gson.fromJson(conversation.scriptContent, ConversationScript::class.java)
+                val script = try {
+                    gson.fromJson(conversation.scriptContent, ConversationScript::class.java)
+                } catch (e: Exception) {
+                    null
+                }
+                if (script != null) {
                     ScriptSection("Opening", script.opening)
                     Spacer(modifier = Modifier.height(Spacing.md))
                     ScriptSection("Body", script.body)
                     Spacer(modifier = Modifier.height(Spacing.md))
                     ScriptSection("Closing", script.closing)
-                } catch (e: Exception) {
+                } else {
                     Text(
                         text = conversation.scriptContent,
                         style = MaterialTheme.typography.bodyMedium
